@@ -327,9 +327,10 @@ function toggleHabitMark(id) {
   if (!habit) return;
 
   const today = toLocalDateString(new Date());
-  const markedDates = habit.markedDates.includes(today)
-    ? habit.markedDates.filter((date) => date !== today)
-    : [...habit.markedDates, today];
+  const currentWeekDates = getCurrentWeekDates(habit.markedDates);
+  const markedDates = currentWeekDates.includes(today)
+    ? currentWeekDates.filter((date) => date !== today)
+    : [...currentWeekDates, today];
   const nextHabits = habits.map((item) => item.id === id ? { ...item, markedDates } : item);
   if (!saveHabits(nextHabits)) {
     showHabitStorageError("Не удалось сохранить отметку. Проверьте настройки браузера");
@@ -349,6 +350,12 @@ function getCurrentWeekRange() {
   const sunday = new Date(monday);
   sunday.setDate(monday.getDate() + 6);
   return [toLocalDateString(monday), toLocalDateString(sunday)];
+}
+
+function getCurrentWeekDates(dates) {
+  const [weekStart, weekEnd] = getCurrentWeekRange();
+  return [...new Set(dates.filter(isValidDateString))]
+    .filter((date) => date >= weekStart && date <= weekEnd);
 }
 
 function showHabitNameError(message) {
@@ -777,11 +784,15 @@ function loadHabits() {
   try {
     const saved = JSON.parse(localStorage.getItem(HABITS_STORAGE_KEY));
     if (!Array.isArray(saved)) return [];
-    return saved.filter(isValidSavedHabit).map((habit) => ({
+    const loadedHabits = saved.filter(isValidSavedHabit).map((habit) => ({
       ...habit,
       name: habit.name.trim(),
-      markedDates: [...new Set(habit.markedDates.filter(isValidDateString))],
+      markedDates: getCurrentWeekDates(habit.markedDates),
     }));
+    if (JSON.stringify(loadedHabits) !== JSON.stringify(saved)) {
+      saveHabits(loadedHabits);
+    }
+    return loadedHabits;
   } catch {
     return [];
   }

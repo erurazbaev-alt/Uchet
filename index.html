@@ -3,154 +3,197 @@
   <head>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <style type="text/tailwindcss">
-      @theme { }
+      @theme {
+        --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+
+        --color-primary: #E8613D;
+        --color-on-primary: #2D0B03;
+        --color-primary-container: #FFDAD0;
+        --color-on-primary-container: #3B0A00;
+        --color-surface: #FFF8F6;
+        --color-surface-container: #F7ECE8;
+        --color-surface-container-high: #F0E4E0;
+        --color-on-surface: #241A17;
+        --color-on-surface-variant: #59413A;
+        --color-outline: #806A64;
+        --color-outline-variant: #D8C2BC;
+        --color-error: #BA1A1A;
+        --color-on-error: #FFFFFF;
+        --color-tertiary: #346B57;
+        --color-on-tertiary: #FFFFFF;
+        --color-tertiary-container: #B8F1D8;
+        --color-on-tertiary-container: #002116;
+
+        --radius-xs: 4px;
+        --radius-sm: 8px;
+        --radius-md: 12px;
+        --radius-lg: 16px;
+        --radius-xl: 28px;
+
+        --shadow-level-1: 0 1px 2px rgba(36, 26, 23, 0.18), 0 1px 3px 1px rgba(36, 26, 23, 0.08);
+        --shadow-level-2: 0 2px 6px 2px rgba(36, 26, 23, 0.12), 0 1px 2px rgba(36, 26, 23, 0.16);
+        --shadow-level-3: 0 4px 8px 3px rgba(36, 26, 23, 0.10), 0 1px 3px rgba(36, 26, 23, 0.18);
+
+        --text-display: clamp(3.5rem, 9vw, 6rem);
+        --text-display--line-height: 0.95;
+        --text-display--letter-spacing: -0.055em;
+        --text-headline: 2rem;
+        --text-headline--line-height: 2.5rem;
+        --text-title: 1.375rem;
+        --text-title--line-height: 1.75rem;
+        --text-body: 1rem;
+        --text-body--line-height: 1.5rem;
+        --text-label: 0.75rem;
+        --text-label--line-height: 1rem;
+        --text-label--letter-spacing: 0.05em;
+      }
     </style>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f7f3ed" />
+    <meta name="theme-color" content="#FFF8F6" />
     <title>Учёт трат</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
-  <body>
-    <main class="page-shell">
-      <header class="hero">
+  <body class="m-0 min-w-80 bg-surface font-sans text-body text-on-surface antialiased">
+    <main class="page-shell mx-auto w-[min(1080px,calc(100%-32px))] py-10 sm:w-[min(1080px,calc(100%-48px))] sm:py-16 lg:py-20">
+      <header class="hero mb-8 flex items-end justify-between gap-8 sm:mb-12">
         <div>
-          <p class="eyebrow">Личные финансы</p>
-          <h1>Учёт трат</h1>
-          <p class="subtitle">Записывайте расходы и держите бюджет под контролем.</p>
+          <p class="eyebrow mb-4 text-label font-bold tracking-[0.2em] text-primary uppercase">Личные финансы</p>
+          <h1 class="m-0 text-display font-bold text-on-surface">Учёт трат</h1>
+          <p class="subtitle mt-6 max-w-xl text-body text-on-surface-variant">Записывайте расходы и держите бюджет под контролем.</p>
         </div>
-        <div class="hero-mark" aria-hidden="true">₸</div>
+        <div class="hero-mark hidden size-20 shrink-0 rotate-6 place-items-center rounded-xl bg-primary-container text-headline font-bold text-on-primary-container shadow-level-1 sm:grid" aria-hidden="true">₸</div>
       </header>
 
-      <figure class="money-banner">
-        <img src="assets/20000-tenge.png" alt="Банкнота 20 000 тенге" />
+      <figure class="money-banner mb-8 flex justify-center">
+        <img class="block h-auto w-full max-w-3xl rounded-lg shadow-level-2" src="assets/20000-tenge.png" alt="Банкнота 20 000 тенге" />
       </figure>
 
-      <section class="expense-form-card" aria-labelledby="form-title">
-        <div class="section-heading">
-          <span class="section-number">01</span>
+      <section class="expense-form-card rounded-xl bg-surface-container p-6 shadow-level-2 sm:p-8" aria-labelledby="form-title">
+        <div class="section-heading flex items-start gap-4">
+          <span class="section-number mt-2 text-label font-bold tracking-[0.12em] text-primary">01</span>
           <div>
-            <h2 id="form-title">Новая трата</h2>
-            <p>Заполните данные о покупке</p>
+            <h2 id="form-title" class="m-0 text-title font-bold">Новая трата</h2>
+            <p class="mt-2 text-label text-on-surface-variant">Заполните данные о покупке</p>
           </div>
         </div>
 
-        <form id="expense-form">
-          <div class="form-grid">
-            <label class="field">
+        <form id="expense-form" class="mt-8">
+          <div class="form-grid grid grid-cols-1 gap-6 md:grid-cols-3">
+            <label class="field flex flex-col gap-2 [&>span:first-child]:text-label [&>span:first-child]:font-bold [&>span:first-child]:tracking-[0.06em] [&>span:first-child]:uppercase">
               <span>Вид записи</span>
-              <select id="entry-type" name="entryType">
+              <select class="h-13 w-full rounded-sm border border-outline bg-surface px-4 text-on-surface outline-none transition focus:border-primary focus:ring-3 focus:ring-primary/25" id="entry-type" name="entryType">
                 <option value="expense">Трата</option>
                 <option value="debt">Выбытие (дал в долг)</option>
               </select>
             </label>
 
-            <label class="field">
+            <label class="field flex flex-col gap-2 [&.has-error_input]:border-error [&>span:first-child]:text-label [&>span:first-child]:font-bold [&>span:first-child]:tracking-[0.06em] [&>span:first-child]:uppercase">
               <span>Сумма</span>
-              <span class="input-with-suffix">
-                <input id="amount" name="amount" type="number" min="1" step="1" inputmode="numeric" placeholder="0" aria-describedby="amount-error" required />
-                <span>₸</span>
+              <span class="input-with-suffix relative">
+                <input class="h-13 w-full rounded-sm border border-outline bg-surface px-4 pr-10 text-on-surface outline-none transition focus:border-primary focus:ring-3 focus:ring-primary/25" id="amount" name="amount" type="number" min="1" step="1" inputmode="numeric" placeholder="0" aria-describedby="amount-error" required />
+                <span class="absolute top-1/2 right-4 -translate-y-1/2 text-on-surface-variant">₸</span>
               </span>
-              <small id="amount-error" class="field-error" role="alert"></small>
+              <small id="amount-error" class="field-error min-h-5 text-label text-error normal-case" role="alert"></small>
             </label>
 
-            <label id="category-field" class="field">
+            <label id="category-field" class="field flex flex-col gap-2 [&>span:first-child]:text-label [&>span:first-child]:font-bold [&>span:first-child]:tracking-[0.06em] [&>span:first-child]:uppercase">
               <span>Категория</span>
-              <span class="category-control">
-                <select id="category" name="category" required>
+              <span class="category-control grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+                <select class="h-13 w-full rounded-sm border border-outline bg-surface px-4 text-on-surface outline-none transition focus:border-primary focus:ring-3 focus:ring-primary/25" id="category" name="category" required>
                   <option value="Еда">Еда</option>
                   <option value="Транспорт">Транспорт</option>
                   <option value="Дом">Дом</option>
                   <option value="Другое">Другое</option>
                 </select>
-                <input id="custom-category" type="text" maxlength="40" placeholder="Название категории" aria-describedby="category-error" hidden />
-                <button id="toggle-category" type="button" aria-label="Ввести свою категорию" aria-pressed="false">Своя категория</button>
+                <input class="h-13 w-full rounded-sm border border-outline bg-surface px-4 text-on-surface outline-none transition focus:border-primary focus:ring-3 focus:ring-primary/25" id="custom-category" type="text" maxlength="40" placeholder="Название категории" aria-describedby="category-error" hidden />
+                <button class="min-h-13 min-w-13 rounded-xl border border-outline bg-surface px-4 text-sm font-bold text-on-surface transition hover:bg-surface-container-high focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary" id="toggle-category" type="button" aria-label="Ввести свою категорию" aria-pressed="false">Своя категория</button>
               </span>
-              <small id="category-error" class="field-error" role="alert"></small>
+              <small id="category-error" class="field-error min-h-5 text-label text-error normal-case" role="alert"></small>
             </label>
 
-            <label class="field">
+            <label class="field flex flex-col gap-2 [&>span:first-child]:text-label [&>span:first-child]:font-bold [&>span:first-child]:tracking-[0.06em] [&>span:first-child]:uppercase">
               <span>Дата</span>
-              <input id="date" name="date" type="date" required />
+              <input class="h-13 w-full rounded-sm border border-outline bg-surface px-4 text-on-surface outline-none transition focus:border-primary focus:ring-3 focus:ring-primary/25" id="date" name="date" type="date" required />
             </label>
 
-            <label class="field field-wide">
+            <label class="field field-wide flex flex-col gap-2 md:col-span-3 [&_small]:font-medium [&_small]:text-on-surface-variant [&_small]:normal-case [&>span:first-child]:text-label [&>span:first-child]:font-bold [&>span:first-child]:tracking-[0.06em] [&>span:first-child]:uppercase">
               <span>Комментарий <small>необязательно</small></span>
-              <input id="comment" name="comment" type="text" maxlength="120" placeholder="Например, обед с коллегами" />
+              <input class="h-13 w-full rounded-sm border border-outline bg-surface px-4 text-on-surface outline-none transition focus:border-primary focus:ring-3 focus:ring-primary/25" id="comment" name="comment" type="text" maxlength="120" placeholder="Например, обед с коллегами" />
             </label>
           </div>
-          <button class="submit-button" type="submit">
+          <button class="submit-button mt-6 flex min-h-14 w-full items-center justify-between rounded-xl bg-primary px-6 font-bold text-on-primary shadow-level-1 transition hover:shadow-level-2 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary" type="submit">
             <span>Добавить трату</span>
-            <span aria-hidden="true">→</span>
+            <span class="text-2xl" aria-hidden="true">→</span>
           </button>
         </form>
       </section>
 
-      <section class="expenses-section" aria-labelledby="expenses-title">
-        <div class="expenses-header">
-          <div class="section-heading">
-            <span class="section-number">02</span>
+      <section class="expenses-section mt-14" aria-labelledby="expenses-title">
+        <div class="expenses-header flex flex-col items-start justify-between gap-6 border-b border-outline-variant pb-6 sm:flex-row sm:items-end">
+          <div class="section-heading flex items-start gap-4">
+            <span class="section-number mt-2 text-label font-bold tracking-[0.12em] text-primary">02</span>
             <div>
-              <h2 id="expenses-title">Последние траты</h2>
-              <p>Новые записи отображаются первыми</p>
+              <h2 id="expenses-title" class="m-0 text-title font-bold">Последние траты</h2>
+              <p class="mt-2 text-label text-on-surface-variant">Новые записи отображаются первыми</p>
             </div>
           </div>
-          <div class="header-totals">
-            <div class="selected-total">
-              <span>ИТОГ</span>
+          <div class="header-totals grid w-full grid-cols-2 gap-4 pl-8 text-left sm:flex sm:w-auto sm:items-end sm:gap-8 sm:pl-0 sm:text-right [&_span]:mb-2 [&_span]:block [&_span]:text-label [&_span]:text-on-surface-variant [&_strong]:block [&_strong]:text-xl [&_strong]:font-bold [&_strong]:tracking-[-0.03em] sm:[&_strong]:text-2xl">
+            <div class="selected-total rounded-lg bg-primary-container p-4 text-on-primary-container">
+              <span class="!font-bold !text-on-primary-container">ИТОГ</span>
               <strong id="selected-total">0 ₸</strong>
             </div>
-            <div class="monthly-total">
+            <div class="monthly-total p-4">
               <span>За текущий месяц</span>
               <strong id="monthly-total">0 ₸</strong>
             </div>
           </div>
         </div>
 
-        <div class="category-totals" aria-label="Итоги по категориям за текущий месяц">
-          <div class="category-total">
+        <div class="category-totals mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Итоги по категориям за текущий месяц">
+          <div class="category-total min-w-0 rounded-lg bg-surface-container p-4 [&_span]:mb-2 [&_span]:block [&_span]:text-label [&_span]:text-on-surface-variant [&_strong]:block [&_strong]:[overflow-wrap:anywhere] [&_strong]:text-lg">
             <span>Еда</span>
             <strong data-category-total="Еда">0 ₸</strong>
           </div>
-          <div class="category-total">
+          <div class="category-total min-w-0 rounded-lg bg-surface-container p-4 [&_span]:mb-2 [&_span]:block [&_span]:text-label [&_span]:text-on-surface-variant [&_strong]:block [&_strong]:[overflow-wrap:anywhere] [&_strong]:text-lg">
             <span>Транспорт</span>
             <strong data-category-total="Транспорт">0 ₸</strong>
           </div>
-          <div class="category-total">
+          <div class="category-total min-w-0 rounded-lg bg-surface-container p-4 [&_span]:mb-2 [&_span]:block [&_span]:text-label [&_span]:text-on-surface-variant [&_strong]:block [&_strong]:[overflow-wrap:anywhere] [&_strong]:text-lg">
             <span>Дом</span>
             <strong data-category-total="Дом">0 ₸</strong>
           </div>
-          <div class="category-total">
+          <div class="category-total min-w-0 rounded-lg bg-surface-container p-4 [&_span]:mb-2 [&_span]:block [&_span]:text-label [&_span]:text-on-surface-variant [&_strong]:block [&_strong]:[overflow-wrap:anywhere] [&_strong]:text-lg">
             <span>Другое</span>
             <strong data-category-total="Другое">0 ₸</strong>
           </div>
         </div>
 
-        <section class="monthly-report" aria-labelledby="monthly-report-title">
-          <div class="monthly-report-heading">
+        <section class="monthly-report mt-6 grid gap-6 rounded-xl bg-surface-container p-6 shadow-level-1" aria-labelledby="monthly-report-title">
+          <div class="monthly-report-heading flex flex-col items-start justify-between gap-4 sm:flex-row">
             <div>
-              <h3 id="monthly-report-title">Отчёт за месяц</h3>
-              <label class="monthly-report-period">
+              <h3 id="monthly-report-title" class="m-0 text-title font-bold">Отчёт за месяц</h3>
+              <label class="monthly-report-period mt-4 flex flex-col items-start gap-2 text-sm font-bold text-on-surface-variant sm:flex-row sm:items-center">
                 <span>Месяц</span>
-                <input id="monthly-report-month" type="month" />
+                <input class="h-11 w-full min-w-42 rounded-sm border border-outline bg-surface px-4 text-on-surface outline-none transition focus:border-primary focus:ring-3 focus:ring-primary/25 sm:w-auto" id="monthly-report-month" type="month" />
               </label>
             </div>
-            <strong id="monthly-report-total">0 ₸</strong>
+            <strong id="monthly-report-total" class="text-title whitespace-nowrap">0 ₸</strong>
           </div>
           <div>
-            <h4>Самые затратные категории</h4>
-            <ol id="monthly-report-categories" class="monthly-report-categories"></ol>
+            <h4 class="mb-4 text-sm font-bold">Самые затратные категории</h4>
+            <ol id="monthly-report-categories" class="monthly-report-categories grid gap-2 pl-6 text-sm [&_.monthly-report-category>span]:flex [&_.monthly-report-category>span]:justify-between [&_.monthly-report-category>span]:gap-4 [&_.monthly-report-category_strong]:whitespace-nowrap [&_.monthly-report-empty]:text-on-surface-variant"></ol>
           </div>
-          <p id="monthly-report-comparison" class="monthly-report-comparison"></p>
-          <div class="monthly-report-copy">
-            <button id="copy-monthly-report" type="button">Скопировать отчёт</button>
-            <small id="monthly-report-message" role="status" aria-live="polite"></small>
+          <p id="monthly-report-comparison" class="monthly-report-comparison m-0 border-t border-outline-variant pt-4 font-bold text-tertiary"></p>
+          <div class="monthly-report-copy flex flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+            <button class="min-h-11 w-full rounded-xl border border-primary bg-primary px-4 font-bold text-on-primary transition hover:shadow-level-1 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary sm:w-auto" id="copy-monthly-report" type="button">Скопировать отчёт</button>
+            <small id="monthly-report-message" class="min-h-5 text-label text-tertiary [&.is-error]:text-error" role="status" aria-live="polite"></small>
           </div>
         </section>
 
-        <div class="period-filter" aria-label="Показать траты за период">
-          <span>Период</span>
-          <div class="period-buttons">
+        <div class="period-filter flex flex-col items-start justify-between gap-4 border-b border-outline-variant py-6 sm:flex-row sm:items-center" aria-label="Показать траты за период">
+          <span class="text-sm font-bold text-on-surface-variant">Период</span>
+          <div class="period-buttons grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:justify-end [&_button]:min-h-11 [&_button]:rounded-xl [&_button]:border [&_button]:border-outline [&_button]:bg-surface [&_button]:px-4 [&_button]:text-on-surface [&_button]:transition [&_button]:hover:bg-surface-container-high [&_button]:focus-visible:outline-3 [&_button]:focus-visible:outline-offset-2 [&_button]:focus-visible:outline-primary [&_button.is-active]:border-primary [&_button.is-active]:bg-primary-container [&_button.is-active]:font-bold [&_button.is-active]:text-on-primary-container">
             <button type="button" data-period="1">День</button>
             <button type="button" data-period="7">Неделя</button>
             <button type="button" data-period="14">14 дней</button>
@@ -160,7 +203,7 @@
           </div>
         </div>
 
-        <div id="custom-period" class="custom-period" hidden>
+        <div id="custom-period" class="custom-period grid grid-cols-1 gap-4 border-b border-outline-variant bg-surface-container p-4 sm:grid-cols-2 [&_label]:flex [&_label]:items-center [&_label]:gap-2 [&_label_span]:min-w-6 [&_label_span]:text-sm [&_label_span]:font-bold [&_input]:h-13 [&_input]:w-full [&_input]:rounded-sm [&_input]:border [&_input]:border-outline [&_input]:bg-surface [&_input]:px-4 [&_input]:outline-none [&_input]:focus:border-primary [&_input]:focus:ring-3 [&_input]:focus:ring-primary/25" hidden>
           <label>
             <span>С</span>
             <input id="period-from" type="date" />
@@ -169,78 +212,75 @@
             <span>По</span>
             <input id="period-to" type="date" />
           </label>
-          <small id="period-error" role="alert"></small>
+          <small id="period-error" class="min-h-5 text-label text-error sm:col-span-2" role="alert"></small>
         </div>
 
-        <div class="report-actions">
+        <div class="report-actions grid grid-cols-2 items-center gap-2 border-b border-outline-variant py-6 [&_button]:min-h-11 [&_button]:rounded-xl [&_button]:border [&_button]:border-outline [&_button]:bg-surface [&_button]:px-4 [&_button]:font-bold [&_button]:text-on-surface [&_button]:transition [&_button]:hover:bg-surface-container-high [&_button]:focus-visible:outline-3 [&_button]:focus-visible:outline-offset-2 [&_button]:focus-visible:outline-primary [&_small]:col-span-2 [&_small]:min-h-5 [&_small]:text-label [&_small]:text-error">
           <button id="download-excel" type="button">Скачать Excel</button>
           <button id="save-pdf" type="button">Сохранить PDF</button>
           <small id="report-message" role="status" aria-live="polite"></small>
         </div>
 
-        <div id="expense-list" class="expense-list" aria-live="polite"></div>
+        <div id="expense-list" class="expense-list grid [&_.empty-state]:border-b [&_.empty-state]:border-outline-variant [&_.empty-state]:px-6 [&_.empty-state]:py-14 [&_.empty-state]:text-center [&_.empty-state]:text-on-surface-variant [&_.empty-state_strong]:mb-2 [&_.empty-state_strong]:block [&_.empty-state_strong]:text-lg [&_.empty-state_strong]:text-on-surface" aria-live="polite"></div>
       </section>
 
-      <section class="habits-section" aria-labelledby="habits-title">
-        <div class="section-heading">
-          <span class="section-number">03</span>
+      <section class="habits-section mt-16 border-t-4 border-tertiary pt-8" aria-labelledby="habits-title">
+        <div class="section-heading flex items-start gap-4">
+          <span class="section-number mt-2 text-label font-bold tracking-[0.12em] text-tertiary">03</span>
           <div>
-            <h2 id="habits-title">Привычки</h2>
-            <p>Цели и отметки на текущую неделю</p>
+            <h2 id="habits-title" class="m-0 text-title font-bold">Привычки</h2>
+            <p class="mt-2 text-label text-on-surface-variant">Цели и отметки на текущую неделю</p>
           </div>
         </div>
 
-        <form id="habit-form" class="habit-form">
-          <label class="field">
+        <form id="habit-form" class="habit-form mt-8 grid grid-cols-1 items-start gap-6 rounded-xl bg-surface-container p-6 shadow-level-1 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(180px,1fr)_auto]">
+          <label class="field flex flex-col gap-2 [&>span:first-child]:text-label [&>span:first-child]:font-bold [&>span:first-child]:tracking-[0.06em] [&>span:first-child]:uppercase">
             <span>Название привычки</span>
-            <input id="habit-name" type="text" placeholder="Например, прогулка" aria-describedby="habit-name-error" required />
-            <small id="habit-name-error" class="field-error" role="alert"></small>
+            <input class="h-13 w-full rounded-sm border border-outline bg-surface px-4 text-on-surface outline-none transition focus:border-primary focus:ring-3 focus:ring-primary/25" id="habit-name" type="text" placeholder="Например, прогулка" aria-describedby="habit-name-error" required />
+            <small id="habit-name-error" class="field-error min-h-5 text-label text-error" role="alert"></small>
           </label>
-          <label class="field">
+          <label class="field flex flex-col gap-2 [&>span:first-child]:text-label [&>span:first-child]:font-bold [&>span:first-child]:tracking-[0.06em] [&>span:first-child]:uppercase">
             <span>Цель на неделю</span>
-            <span class="input-with-suffix">
-              <input id="habit-goal" type="number" min="1" max="7" step="1" inputmode="numeric" placeholder="1–7" aria-describedby="habit-goal-error" required />
-              <span>раз</span>
+            <span class="input-with-suffix relative">
+              <input class="h-13 w-full rounded-sm border border-outline bg-surface px-4 pr-12 text-on-surface outline-none transition focus:border-primary focus:ring-3 focus:ring-primary/25" id="habit-goal" type="number" min="1" max="7" step="1" inputmode="numeric" placeholder="1–7" aria-describedby="habit-goal-error" required />
+              <span class="absolute top-1/2 right-4 -translate-y-1/2 text-on-surface-variant">раз</span>
             </span>
-            <small id="habit-goal-error" class="field-error" role="alert"></small>
+            <small id="habit-goal-error" class="field-error min-h-5 text-label text-error" role="alert"></small>
           </label>
-          <button class="habit-add-button" type="submit">Добавить привычку</button>
+          <button class="habit-add-button min-h-13 rounded-xl bg-tertiary px-6 font-bold text-on-tertiary shadow-level-1 transition hover:shadow-level-2 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-tertiary sm:col-span-2 lg:col-span-1 lg:mt-6" type="submit">Добавить привычку</button>
         </form>
 
-        <small id="habit-storage-error" class="habit-storage-error" role="alert"></small>
-        <div id="habit-list" class="habit-list" aria-live="polite"></div>
+        <small id="habit-storage-error" class="habit-storage-error mt-4 block min-h-5 text-label text-error" role="alert"></small>
+        <div id="habit-list" class="habit-list mt-6 grid [&_.habit-empty]:border-b [&_.habit-empty]:border-outline-variant [&_.habit-empty]:px-6 [&_.habit-empty]:py-10 [&_.habit-empty]:text-center [&_.habit-empty]:text-on-surface-variant" aria-live="polite"></div>
       </section>
     </main>
 
     <template id="expense-template">
-      <article class="expense-item">
-        <div class="category-icon" aria-hidden="true"></div>
-        <div class="expense-main">
-          <div class="expense-title-row">
-            <h3 class="expense-category"></h3>
-            <strong class="expense-amount"></strong>
+      <article class="expense-item grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-4 border-b border-outline-variant px-2 py-6 sm:grid-cols-[52px_minmax(0,1fr)_auto] sm:gap-6">
+        <div class="category-icon grid size-11 place-items-center rounded-xl bg-primary-container text-xl sm:size-13 sm:text-2xl" aria-hidden="true"></div>
+        <div class="expense-main min-w-0">
+          <div class="expense-title-row flex items-start justify-between gap-4 sm:gap-6">
+            <h3 class="expense-category m-0 min-w-0 text-base font-bold break-words"></h3>
+            <strong class="expense-amount whitespace-nowrap text-base"></strong>
           </div>
-          <div class="expense-meta">
-            <time class="expense-date"></time>
-            <span class="expense-comment"></span>
-          </div>
+          <div class="expense-meta mt-2 flex flex-col gap-2 text-sm text-on-surface-variant sm:flex-row sm:[&_.expense-comment:not(:empty)::before]:mr-2 sm:[&_.expense-comment:not(:empty)::before]:content-['·']"></div>
         </div>
-        <button class="delete-button" type="button" aria-label="Удалить трату">×</button>
+        <button class="delete-button grid size-11 place-items-center rounded-full border-0 bg-transparent text-xl text-on-surface-variant transition hover:bg-primary-container hover:text-on-primary-container focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary" type="button" aria-label="Удалить трату">×</button>
       </article>
     </template>
 
     <template id="habit-template">
-      <article class="habit-item">
-        <div class="habit-details">
-          <div class="habit-title-row">
-            <h3 class="habit-name"></h3>
-            <strong class="habit-progress"></strong>
+      <article class="habit-item grid grid-cols-1 items-center gap-4 border-b border-outline-variant px-2 py-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-6">
+        <div class="habit-details min-w-0">
+          <div class="habit-title-row flex justify-between gap-4">
+            <h3 class="habit-name m-0 min-w-0 text-base font-bold break-words"></h3>
+            <strong class="habit-progress whitespace-nowrap"></strong>
           </div>
-          <p class="habit-status"></p>
+          <p class="habit-status mt-2 min-h-5 text-sm text-on-surface-variant [&.is-complete]:font-bold [&.is-complete]:text-tertiary"></p>
         </div>
-        <div class="habit-actions">
-          <button class="habit-mark-button" type="button">Отметить</button>
-          <button class="habit-delete-button" type="button" aria-label="Удалить привычку">×</button>
+        <div class="habit-actions flex items-center justify-between gap-2">
+          <button class="habit-mark-button min-h-11 flex-1 rounded-xl border border-tertiary bg-tertiary px-4 font-bold text-on-tertiary transition hover:shadow-level-1 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-tertiary sm:min-w-28 [&.is-marked]:bg-tertiary-container [&.is-marked]:text-on-tertiary-container" type="button">Отметить</button>
+          <button class="habit-delete-button grid size-11 place-items-center rounded-full border-0 bg-transparent text-xl text-on-surface-variant transition hover:bg-primary-container hover:text-on-primary-container focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary" type="button" aria-label="Удалить привычку">×</button>
         </div>
       </article>
     </template>
