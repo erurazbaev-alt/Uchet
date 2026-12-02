@@ -41,6 +41,7 @@ const habitNameInput = document.querySelector("#habit-name");
 const habitGoalInput = document.querySelector("#habit-goal");
 const habitNameError = document.querySelector("#habit-name-error");
 const habitGoalError = document.querySelector("#habit-goal-error");
+const habitStorageError = document.querySelector("#habit-storage-error");
 const habitList = document.querySelector("#habit-list");
 const habitTemplate = document.querySelector("#habit-template");
 
@@ -83,7 +84,7 @@ form.addEventListener("submit", (event) => {
   showAmountError("");
   showCategoryError("");
 
-  expenses.push({
+  const expense = {
     id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`,
     amount,
     category,
@@ -92,9 +93,21 @@ form.addEventListener("submit", (event) => {
     date: data.get("date"),
     comment: data.get("comment").trim(),
     createdAt: Date.now(),
-  });
+  };
 
-  saveExpenses();
+  const allExpensesTotal = expenses.reduce((sum, item) => sum + item.amount, 0);
+  if (!Number.isSafeInteger(allExpensesTotal + amount)) {
+    showAmountError("Общая сумма слишком большая");
+    amountInput.focus();
+    return;
+  }
+
+  const nextExpenses = [...expenses, expense];
+  if (!saveExpenses(nextExpenses)) {
+    showAmountError("Не удалось сохранить. Проверьте настройки браузера");
+    return;
+  }
+  expenses = nextExpenses;
   form.reset();
   setCustomCategoryMode(false);
   setEntryTypeMode("expense");
@@ -150,8 +163,12 @@ periodFilter.addEventListener("click", (event) => {
 list.addEventListener("click", (event) => {
   const button = event.target.closest(".delete-button");
   if (!button) return;
-  expenses = expenses.filter((expense) => expense.id !== button.dataset.id);
-  saveExpenses();
+  const nextExpenses = expenses.filter((expense) => expense.id !== button.dataset.id);
+  if (!saveExpenses(nextExpenses)) {
+    showReportMessage("Не удалось удалить. Проверьте настройки браузера");
+    return;
+  }
+  expenses = nextExpenses;
   render();
 });
 
@@ -171,6 +188,12 @@ habitForm.addEventListener("submit", (event) => {
     return;
   }
 
+  if (name.length > 40) {
+    showHabitNameError("Не больше 40 символов");
+    habitNameInput.focus();
+    return;
+  }
+
   if (!Number.isInteger(goal) || goal < 1 || goal > 7) {
     showHabitGoalError("Введите цель от 1 до 7");
     habitGoalInput.focus();
@@ -179,13 +202,19 @@ habitForm.addEventListener("submit", (event) => {
 
   showHabitNameError("");
   showHabitGoalError("");
-  habits.push({
+  const habit = {
     id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`,
     name,
     goal,
     markedDates: [],
-  });
-  saveHabits();
+  };
+  const nextHabits = [...habits, habit];
+  if (!saveHabits(nextHabits)) {
+    showHabitStorageError("Не удалось сохранить. Проверьте настройки браузера");
+    return;
+  }
+  habits = nextHabits;
+  showHabitStorageError("");
   habitForm.reset();
   habitNameInput.focus();
   renderHabits();
@@ -209,8 +238,13 @@ habitList.addEventListener("click", (event) => {
   if (markButton) {
     toggleHabitMark(markButton.dataset.id);
   } else if (deleteButton) {
-    habits = habits.filter((habit) => habit.id !== deleteButton.dataset.id);
-    saveHabits();
+    const nextHabits = habits.filter((habit) => habit.id !== deleteButton.dataset.id);
+    if (!saveHabits(nextHabits)) {
+      showHabitStorageError("Не удалось удалить. Проверьте настройки браузера");
+      return;
+    }
+    habits = nextHabits;
+    showHabitStorageError("");
     renderHabits();
   }
 });
@@ -293,12 +327,16 @@ function toggleHabitMark(id) {
   if (!habit) return;
 
   const today = toLocalDateString(new Date());
-  if (habit.markedDates.includes(today)) {
-    habit.markedDates = habit.markedDates.filter((date) => date !== today);
-  } else {
-    habit.markedDates.push(today);
+  const markedDates = habit.markedDates.includes(today)
+    ? habit.markedDates.filter((date) => date !== today)
+    : [...habit.markedDates, today];
+  const nextHabits = habits.map((item) => item.id === id ? { ...item, markedDates } : item);
+  if (!saveHabits(nextHabits)) {
+    showHabitStorageError("Не удалось сохранить отметку. Проверьте настройки браузера");
+    return;
   }
-  saveHabits();
+  habits = nextHabits;
+  showHabitStorageError("");
   renderHabits();
 }
 
@@ -323,6 +361,10 @@ function showHabitGoalError(message) {
   habitGoalInput.setAttribute("aria-invalid", String(Boolean(message)));
 }
 
+function showHabitStorageError(message) {
+  habitStorageError.textContent = message;
+}
+
 function renderMonthlyReport(monthDate) {
   const report = getMonthlyReport(monthDate);
   monthlyReportTotal.textContent = formatMoney(report.total);
@@ -331,7 +373,7 @@ function renderMonthlyReport(monthDate) {
   if (!report.topCategories.length) {
     const emptyItem = document.createElement("li");
     emptyItem.className = "monthly-report-empty";
-    emptyItem.textContent = "В этом месяце трат нет";
+    emptyItem.textContent = "В выбранном месяце трат нет";
     monthlyReportCategories.append(emptyItem);
   } else {
     report.topCategories.forEach(([category, amount]) => {
@@ -714,13 +756,21 @@ function isValidSavedExpense(expense) {
   if (typeof expense.comment !== "string" || expense.comment.length > 120) return false;
   if (!Number.isFinite(expense.createdAt)) return false;
   if (typeof expense.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(expense.date)) return false;
+  if (![undefined, "expense", "debt"].includes(expense.entryType)) return false;
+  if (expense.entryType === "debt" && expense.category !== "Выбытие (дал в долг)") return false;
+  if (expense.entryType === "expense" && expense.category === "Выбытие (дал в долг)") return false;
 
   const date = new Date(`${expense.date}T00:00:00`);
   return !Number.isNaN(date.getTime()) && toLocalDateString(date) === expense.date;
 }
 
-function saveExpenses() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(expenses));
+function saveExpenses(nextExpenses = expenses) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(nextExpenses));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function loadHabits() {
@@ -730,7 +780,7 @@ function loadHabits() {
     return saved.filter(isValidSavedHabit).map((habit) => ({
       ...habit,
       name: habit.name.trim(),
-      markedDates: [...new Set(habit.markedDates)],
+      markedDates: [...new Set(habit.markedDates.filter(isValidDateString))],
     }));
   } catch {
     return [];
@@ -743,13 +793,20 @@ function isValidSavedHabit(habit) {
   if (typeof habit.name !== "string" || habit.name.trim() === "" || habit.name.trim().length > 40) return false;
   if (!Number.isInteger(habit.goal) || habit.goal < 1 || habit.goal > 7) return false;
   if (!Array.isArray(habit.markedDates)) return false;
-  return habit.markedDates.every((date) => {
-    if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
-    const parsedDate = new Date(`${date}T00:00:00`);
-    return !Number.isNaN(parsedDate.getTime()) && toLocalDateString(parsedDate) === date;
-  });
+  return true;
 }
 
-function saveHabits() {
-  localStorage.setItem(HABITS_STORAGE_KEY, JSON.stringify(habits));
+function isValidDateString(date) {
+  if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+  const parsedDate = new Date(`${date}T00:00:00`);
+  return !Number.isNaN(parsedDate.getTime()) && toLocalDateString(parsedDate) === date;
+}
+
+function saveHabits(nextHabits = habits) {
+  try {
+    localStorage.setItem(HABITS_STORAGE_KEY, JSON.stringify(nextHabits));
+    return true;
+  } catch {
+    return false;
+  }
 }

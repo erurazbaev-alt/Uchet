@@ -193,7 +193,7 @@
         <form id="habit-form" class="habit-form">
           <label class="field">
             <span>Название привычки</span>
-            <input id="habit-name" type="text" maxlength="40" placeholder="Например, прогулка" aria-describedby="habit-name-error" required />
+            <input id="habit-name" type="text" placeholder="Например, прогулка" aria-describedby="habit-name-error" required />
             <small id="habit-name-error" class="field-error" role="alert"></small>
           </label>
           <label class="field">
@@ -207,6 +207,7 @@
           <button class="habit-add-button" type="submit">Добавить привычку</button>
         </form>
 
+        <small id="habit-storage-error" class="habit-storage-error" role="alert"></small>
         <div id="habit-list" class="habit-list" aria-live="polite"></div>
       </section>
     </main>
