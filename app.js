@@ -1,5 +1,7 @@
 const STORAGE_KEY = "uchet-expenses";
 const HABITS_STORAGE_KEY = "uchet-habits";
+const BUDGETS_STORAGE_KEY = "uchet-budgets";
+const BUDGET_CATEGORIES = ["Еда", "Дом", "Транспорт", "Другое"];
 const CATEGORY_ICONS = {
   "Еда": "🍲",
   "Транспорт": "🚕",
@@ -44,21 +46,39 @@ const habitGoalError = document.querySelector("#habit-goal-error");
 const habitStorageError = document.querySelector("#habit-storage-error");
 const habitList = document.querySelector("#habit-list");
 const habitTemplate = document.querySelector("#habit-template");
+const budgetForm = document.querySelector("#budget-form");
+const budgetMonthInput = document.querySelector("#budget-month");
+const budgetInputs = document.querySelectorAll("[data-budget-category]");
+const budgetCards = document.querySelector("#budget-cards");
+const budgetTotalLimit = document.querySelector("#budget-total-limit");
+const budgetTotalSpent = document.querySelector("#budget-total-spent");
+const budgetError = document.querySelector("#budget-error");
 
+let expenseLoadError = "";
+let habitLoadError = "";
 let expenses = loadExpenses();
 let habits = loadHabits();
+let budgets = loadBudgets();
 let selectedPeriod = "all";
 let isCustomCategory = false;
 let isCustomPeriodValid = false;
+let editingExpenseId = null;
+let submitLocked = false;
 monthlyReportMonthInput.value = toLocalDateString(new Date()).slice(0, 7);
+budgetMonthInput.value = monthlyReportMonthInput.value;
 setCustomCategoryMode(false);
 setEntryTypeMode("expense");
 dateInput.value = toLocalDateString(new Date());
 render();
 renderHabits();
+showReportMessage(expenseLoadError);
+showHabitStorageError(habitLoadError);
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
+  if (submitLocked) return;
+  submitLocked = true;
+  setTimeout(() => { submitLocked = false; }, 500);
   const data = new FormData(form);
   const rawAmount = String(data.get("amount")).trim();
   const amount = Number(rawAmount);
@@ -85,7 +105,7 @@ form.addEventListener("submit", (event) => {
   showCategoryError("");
 
   const expense = {
-    id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`,
+    id: editingExpenseId || (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`),
     amount,
     category,
     categoryGroup: isDebt || isCustomCategory ? "Другое" : category,
@@ -95,19 +115,25 @@ form.addEventListener("submit", (event) => {
     createdAt: Date.now(),
   };
 
+  const previousAmount = editingExpenseId
+    ? expenses.find((item) => item.id === editingExpenseId)?.amount || 0
+    : 0;
   const allExpensesTotal = expenses.reduce((sum, item) => sum + item.amount, 0);
-  if (!Number.isSafeInteger(allExpensesTotal + amount)) {
+  if (!Number.isSafeInteger(allExpensesTotal - previousAmount + amount)) {
     showAmountError("Общая сумма слишком большая");
     amountInput.focus();
     return;
   }
 
-  const nextExpenses = [...expenses, expense];
+  const nextExpenses = editingExpenseId
+    ? expenses.map((item) => item.id === editingExpenseId ? { ...item, ...expense } : item)
+    : [...expenses, expense];
   if (!saveExpenses(nextExpenses)) {
     showAmountError("Не удалось сохранить. Проверьте настройки браузера");
     return;
   }
   expenses = nextExpenses;
+  editingExpenseId = null;
   form.reset();
   setCustomCategoryMode(false);
   setEntryTypeMode("expense");
@@ -153,6 +179,36 @@ periodFilter.addEventListener("click", (event) => {
   render();
 });
 
+budgetMonthInput.addEventListener("change", () => {
+  monthlyReportMonthInput.value = budgetMonthInput.value;
+  renderBudget();
+  renderMonthlyReport(getSelectedReportMonth());
+});
+
+budgetForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const month = budgetMonthInput.value;
+  const nextBudgets = { ...budgets };
+  nextBudgets[month] = { ...(nextBudgets[month] || {}) };
+  for (const input of budgetInputs) {
+    const raw = input.value.trim();
+    if (raw !== "" && (!Number.isSafeInteger(Number(raw)) || Number(raw) < 0)) {
+      budgetError.textContent = "Введите целые лимиты от нуля";
+      input.focus();
+      return;
+    }
+    if (raw === "") delete nextBudgets[month][input.dataset.budgetCategory];
+    else nextBudgets[month][input.dataset.budgetCategory] = Number(raw);
+  }
+  if (!saveBudgets(nextBudgets)) {
+    budgetError.textContent = "Не удалось сохранить лимиты";
+    return;
+  }
+  budgets = nextBudgets;
+  budgetError.textContent = "";
+  renderBudget();
+});
+
 [periodFromInput, periodToInput].forEach((input) => {
   input.addEventListener("change", () => {
     validateCustomPeriod();
@@ -161,6 +217,27 @@ periodFilter.addEventListener("click", (event) => {
 });
 
 list.addEventListener("click", (event) => {
+  const editButton = event.target.closest(".edit-button");
+  if (editButton) {
+    const expense = expenses.find((item) => item.id === editButton.dataset.id);
+    if (!expense) return;
+    editingExpenseId = expense.id;
+    amountInput.value = expense.amount;
+    dateInput.value = expense.date;
+    document.querySelector("#comment").value = expense.comment;
+    entryTypeSelect.value = expense.entryType === "debt" ? "debt" : "expense";
+    setEntryTypeMode(entryTypeSelect.value);
+    if (expense.entryType !== "debt" && !BUDGET_CATEGORIES.includes(expense.category)) {
+      setCustomCategoryMode(true);
+      customCategoryInput.value = expense.category;
+    } else {
+      setCustomCategoryMode(false);
+      categorySelect.value = expense.category === "Выбытие (дал в долг)" ? "Другое" : expense.category;
+    }
+    form.scrollIntoView({ behavior: "smooth", block: "start" });
+    amountInput.focus();
+    return;
+  }
   const button = event.target.closest(".delete-button");
   if (!button) return;
   const nextExpenses = expenses.filter((expense) => expense.id !== button.dataset.id);
@@ -175,7 +252,11 @@ list.addEventListener("click", (event) => {
 downloadExcelButton.addEventListener("click", downloadExcelReport);
 savePdfButton.addEventListener("click", openPrintableReport);
 copyMonthlyReportButton.addEventListener("click", copyMonthlyReport);
-monthlyReportMonthInput.addEventListener("change", () => renderMonthlyReport(getSelectedReportMonth()));
+monthlyReportMonthInput.addEventListener("change", () => {
+  budgetMonthInput.value = monthlyReportMonthInput.value;
+  renderBudget();
+  renderMonthlyReport(getSelectedReportMonth());
+});
 
 habitForm.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -285,6 +366,7 @@ function render() {
     element.textContent = formatMoney(categoryTotal);
   });
 
+  renderBudget();
   renderMonthlyReport(getSelectedReportMonth());
 }
 
@@ -636,8 +718,45 @@ function createExpenseElement(expense) {
   item.querySelector(".expense-amount").textContent = `− ${formatMoney(expense.amount)}`;
   item.querySelector(".expense-date").textContent = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", year: "numeric" }).format(new Date(`${expense.date}T00:00:00`));
   item.querySelector(".expense-comment").textContent = expense.comment;
+  item.querySelector(".edit-button").dataset.id = expense.id;
   item.querySelector(".delete-button").dataset.id = expense.id;
   return item;
+}
+
+function renderBudget() {
+  const month = budgetMonthInput.value;
+  const limits = budgets[month] || {};
+  const monthExpenses = expenses.filter((expense) => expense.date.startsWith(`${month}-`));
+  let totalLimit = 0;
+  let hasLimit = false;
+  let totalSpent = 0;
+  budgetCards.replaceChildren();
+  for (const category of BUDGET_CATEGORIES) {
+    const spent = monthExpenses
+      .filter((expense) => getCategoryGroup(expense) === category)
+      .reduce((sum, expense) => sum + expense.amount, 0);
+    const limit = limits[category];
+    const limited = Number.isSafeInteger(limit) && limit >= 0;
+    const card = document.createElement("div");
+    card.className = `rounded-lg border p-4 ${limited && spent > limit ? "border-error bg-primary-container text-on-primary-container" : "border-outline bg-surface"}`;
+    const heading = document.createElement("div");
+    heading.className = "flex items-center justify-between gap-3 font-bold";
+    heading.innerHTML = `<span>${category}</span><span>${formatMoney(spent)}</span>`;
+    const details = document.createElement("p");
+    details.className = "mt-2 mb-0 text-sm";
+    if (!limited) details.textContent = "Лимит не установлен";
+    else if (spent > limit) details.textContent = `Превышение: ${formatMoney(spent - limit)}`;
+    else details.textContent = `Остаток: ${formatMoney(limit - spent)} · ${limit ? Math.min(100, Math.round(spent / limit * 100)) : 0}%`;
+    card.append(heading, details);
+    budgetCards.append(card);
+    if (limited) { totalLimit += limit; hasLimit = true; }
+    totalSpent += spent;
+  }
+  budgetTotalLimit.textContent = hasLimit ? formatMoney(totalLimit) : "Без лимитов";
+  budgetTotalSpent.textContent = formatMoney(totalSpent);
+  budgetInputs.forEach((input) => {
+    input.value = limits[input.dataset.budgetCategory] ?? "";
+  });
 }
 
 function formatMoney(value) {
@@ -749,7 +868,17 @@ function loadExpenses() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (!Array.isArray(saved)) return [];
-    return saved.filter(isValidSavedExpense);
+    const loadedExpenses = [];
+    let total = 0;
+    saved.filter(isValidSavedExpense).forEach((expense) => {
+      if (!Number.isSafeInteger(total + expense.amount)) return;
+      total += expense.amount;
+      loadedExpenses.push(expense);
+    });
+    if (JSON.stringify(loadedExpenses) !== JSON.stringify(saved) && !saveExpenses(loadedExpenses)) {
+      expenseLoadError = "Не удалось очистить повреждённые траты. Проверьте настройки браузера";
+    }
+    return loadedExpenses;
   } catch {
     return [];
   }
@@ -780,6 +909,28 @@ function saveExpenses(nextExpenses = expenses) {
   }
 }
 
+function loadBudgets() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(BUDGETS_STORAGE_KEY));
+    if (!saved || typeof saved !== "object" || Array.isArray(saved)) return {};
+    return Object.fromEntries(Object.entries(saved).map(([month, values]) => [
+      month,
+      Object.fromEntries(Object.entries(values || {}).filter(([category, value]) => BUDGET_CATEGORIES.includes(category) && Number.isSafeInteger(value) && value >= 0)),
+    ]));
+  } catch {
+    return {};
+  }
+}
+
+function saveBudgets(nextBudgets) {
+  try {
+    localStorage.setItem(BUDGETS_STORAGE_KEY, JSON.stringify(nextBudgets));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function loadHabits() {
   try {
     const saved = JSON.parse(localStorage.getItem(HABITS_STORAGE_KEY));
@@ -789,8 +940,8 @@ function loadHabits() {
       name: habit.name.trim(),
       markedDates: getCurrentWeekDates(habit.markedDates),
     }));
-    if (JSON.stringify(loadedHabits) !== JSON.stringify(saved)) {
-      saveHabits(loadedHabits);
+    if (JSON.stringify(loadedHabits) !== JSON.stringify(saved) && !saveHabits(loadedHabits)) {
+      habitLoadError = "Не удалось очистить старые отметки. Проверьте настройки браузера";
     }
     return loadedHabits;
   } catch {
