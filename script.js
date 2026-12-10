@@ -1,14 +1,17 @@
+const adviceList = [
+  "Записывайте траты сразу после покупки.",
+  "Проверяйте итог расходов каждый вечер.",
+  "Сравнивайте план бюджета с реальными тратами.",
+  "Отдельно отмечайте небольшие ежедневные покупки.",
+  "Оставляйте часть дохода на непредвиденные расходы.",
+];
+
+let tipIndex = 0;
+
 // Показывает приветствие и случайный совет дня.
 function showGreeting() {
   const greetingElement = document.querySelector("#greeting");
   const adviceElement = document.querySelector("#daily-advice");
-  const adviceList = [
-    "Записывайте траты сразу после покупки.",
-    "Проверяйте итог расходов каждый вечер.",
-    "Сравнивайте план бюджета с реальными тратами.",
-    "Отдельно отмечайте небольшие ежедневные покупки.",
-    "Оставляйте часть дохода на непредвиденные расходы.",
-  ];
   const currentHour = new Date().getHours();
   let greeting = "";
 
@@ -20,9 +23,29 @@ function showGreeting() {
     greeting = "Добрый вечер";
   }
 
-  const randomAdviceIndex = Math.floor(Math.random() * adviceList.length);
+  tipIndex = Math.floor(Math.random() * adviceList.length);
   greetingElement.textContent = greeting;
-  adviceElement.textContent = `Совет дня: ${adviceList[randomAdviceIndex]}`;
+  adviceElement.textContent = `Совет дня: ${adviceList[tipIndex]}`;
 }
 
-document.addEventListener("DOMContentLoaded", showGreeting);
+// Показывает следующий совет по кругу.
+function showNextTip() {
+  const adviceElement = document.querySelector("#daily-advice");
+
+  tipIndex += 1;
+  if (tipIndex === adviceList.length) {
+    tipIndex = 0;
+  }
+
+  adviceElement.textContent = `Совет дня: ${adviceList[tipIndex]}`;
+}
+
+// Запускает приветствие и подключает кнопку следующего совета.
+function initializeGreeting() {
+  const nextTipButton = document.querySelector("#next-tip");
+
+  showGreeting();
+  nextTipButton.addEventListener("click", showNextTip);
+}
+
+document.addEventListener("DOMContentLoaded", initializeGreeting);
