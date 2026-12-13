@@ -48,4 +48,23 @@ function initializeGreeting() {
   nextTipButton.addEventListener("click", showNextTip);
 }
 
-document.addEventListener("DOMContentLoaded", initializeGreeting);
+// Показывает подтверждение и очищает форму обратной связи.
+function handleFeedbackSubmit(event) {
+  event.preventDefault();
+
+  const feedbackForm = event.currentTarget;
+  const successMessage = document.querySelector("#feedback-success");
+
+  feedbackForm.reset();
+  successMessage.textContent = "Спасибо, сообщение получено";
+}
+
+// Подключает обработчики страницы после загрузки разметки.
+function initializePage() {
+  initializeGreeting();
+
+  const feedbackForm = document.querySelector("#feedback-form");
+  feedbackForm.addEventListener("submit", handleFeedbackSubmit);
+}
+
+document.addEventListener("DOMContentLoaded", initializePage);

@@ -281,6 +281,37 @@
         <small id="habit-storage-error" class="habit-storage-error mt-4 block min-h-5 text-label text-error" role="alert"></small>
         <div id="habit-list" class="habit-list mt-6 grid [&_.habit-empty]:border-b [&_.habit-empty]:border-outline-variant [&_.habit-empty]:px-6 [&_.habit-empty]:py-10 [&_.habit-empty]:text-center [&_.habit-empty]:text-on-surface-variant" aria-live="polite"></div>
       </section>
+
+      <section class="feedback-section mt-16 rounded-xl bg-surface-container p-4 shadow-level-2 sm:p-6 lg:p-8" aria-labelledby="feedback-title">
+        <div class="section-heading flex items-start gap-4">
+          <span class="section-number mt-2 text-label font-bold tracking-[0.12em] text-primary">04</span>
+          <div>
+            <h2 id="feedback-title" class="m-0 text-title font-bold">Обратная связь</h2>
+            <p class="mt-2 text-label text-on-surface-variant">Расскажите, что можно улучшить</p>
+          </div>
+        </div>
+
+        <form id="feedback-form" class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
+          <label class="flex flex-col gap-2 text-label font-bold">
+            <span>Имя</span>
+            <input class="h-13 w-full rounded-sm border border-outline bg-surface px-4 text-body text-on-surface outline-none transition focus:border-primary focus:ring-3 focus:ring-primary/25" id="feedback-name" name="name" type="text" />
+          </label>
+          <label class="flex flex-col gap-2 text-label font-bold">
+            <span>E-mail</span>
+            <input class="h-13 w-full rounded-sm border border-outline bg-surface px-4 text-body text-on-surface outline-none transition focus:border-primary focus:ring-3 focus:ring-primary/25" id="feedback-email" name="email" type="text" />
+          </label>
+          <label class="flex flex-col gap-2 text-label font-bold">
+            <span>Номер</span>
+            <input class="h-13 w-full rounded-sm border border-outline bg-surface px-4 text-body text-on-surface outline-none transition focus:border-primary focus:ring-3 focus:ring-primary/25" id="feedback-phone" name="phone" type="tel" />
+          </label>
+          <label class="flex flex-col gap-2 text-label font-bold md:col-span-2">
+            <span>Сообщение</span>
+            <textarea class="min-h-32 w-full resize-y rounded-sm border border-outline bg-surface px-4 py-3 text-body text-on-surface outline-none transition focus:border-primary focus:ring-3 focus:ring-primary/25" id="feedback-message" name="message"></textarea>
+          </label>
+          <button class="min-h-14 rounded-xl bg-primary px-6 font-bold text-on-primary shadow-level-1 transition hover:shadow-level-2 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary md:col-span-2" type="submit">Отправить</button>
+        </form>
+        <p id="feedback-success" class="mt-4 min-h-6 text-body font-bold text-tertiary" role="status" aria-live="polite"></p>
+      </section>
     </main>
 
     <template id="expense-template">
