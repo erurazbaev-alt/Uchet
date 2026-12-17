@@ -335,7 +335,7 @@ function render() {
   showReportMessage("");
   const sortedExpenses = getVisibleExpenses();
 
-  const visibleTotal = sortedExpenses.reduce((sum, expense) => sum + expense.amount, 0);
+  const visibleTotal = sortedExpenses.reduce((sum, expense) => sum + getSignedAmount(expense), 0);
   selectedTotal.textContent = formatMoney(visibleTotal);
 
   if (!sortedExpenses.length) {
@@ -577,7 +577,7 @@ function showMonthlyReportMessage(message, isError = false) {
 function getVisibleExpenses() {
   return expenses
     .filter(isExpenseInSelectedPeriod)
-    .sort((left, right) => right.createdAt - left.createdAt);
+    .sort((left, right) => right.date.localeCompare(left.date) || right.createdAt - left.createdAt);
 }
 
 function downloadExcelReport() {
@@ -588,14 +588,14 @@ function downloadExcelReport() {
   }
 
   showReportMessage("");
-  const total = reportExpenses.reduce((sum, expense) => sum + expense.amount, 0);
+  const total = reportExpenses.reduce((sum, expense) => sum + getSignedAmount(expense), 0);
   const rows = [
     ["Дата", "Категория", "Комментарий", "Сумма, ₸"],
     ...reportExpenses.map((expense) => [
       expense.date,
       protectSpreadsheetText(expense.category || "Другое"),
       protectSpreadsheetText(expense.comment || ""),
-      expense.amount,
+      getSignedAmount(expense),
     ]),
     ["", "", "ИТОГ", total],
   ];
@@ -630,13 +630,13 @@ function openPrintableReport() {
     reportWindow.focus();
     reportWindow.print();
   });
-  const total = reportExpenses.reduce((sum, expense) => sum + expense.amount, 0);
+  const total = reportExpenses.reduce((sum, expense) => sum + getSignedAmount(expense), 0);
   const tableRows = reportExpenses.map((expense) => `
     <tr>
       <td>${escapeHtml(formatReportDate(expense.date))}</td>
       <td>${escapeHtml(expense.category || "Другое")}</td>
       <td>${escapeHtml(expense.comment || "—")}</td>
-      <td class="amount">${escapeHtml(formatMoney(expense.amount))}</td>
+      <td class="amount">${escapeHtml(formatMoney(getSignedAmount(expense)))}</td>
     </tr>`).join("");
   const reportTitle = `Отчёт о тратах — ${getPeriodLabel()}`;
 
@@ -715,7 +715,8 @@ function createExpenseElement(expense) {
   const item = template.content.firstElementChild.cloneNode(true);
   item.querySelector(".category-icon").textContent = CATEGORY_ICONS[expense.category] ?? CATEGORY_ICONS["Другое"];
   item.querySelector(".expense-category").textContent = expense.category;
-  item.querySelector(".expense-amount").textContent = `− ${formatMoney(expense.amount)}`;
+  const signedAmount = getSignedAmount(expense);
+  item.querySelector(".expense-amount").textContent = `${signedAmount < 0 ? "−" : ""} ${formatMoney(Math.abs(signedAmount))}`;
   item.querySelector(".expense-date").textContent = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", year: "numeric" }).format(new Date(`${expense.date}T00:00:00`));
   item.querySelector(".expense-comment").textContent = expense.comment;
   item.querySelector(".edit-button").dataset.id = expense.id;
@@ -759,8 +760,12 @@ function renderBudget() {
   });
 }
 
+function getSignedAmount(expense) {
+  return expense.entryType === "debt" ? -expense.amount : expense.amount;
+}
+
 function formatMoney(value) {
-  const safeValue = Number.isFinite(value) ? Math.round(value) : 0;
+  const safeValue = Number.isSafeInteger(value) ? value : 0;
   return `${new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 }).format(safeValue)} ₸`;
 }
 

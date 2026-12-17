@@ -70,7 +70,7 @@ function validateFeedbackName(value) {
 // Проверяет email и возвращает текст ошибки или пустую строку.
 function validateFeedbackEmail(value) {
   const email = value.trim();
-  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const emailPattern = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/;
 
   if (email === "") {
     return "Введите email";
@@ -81,7 +81,7 @@ function validateFeedbackEmail(value) {
   }
 
   if (!emailPattern.test(email)) {
-    return "Введите email в формате name@example.com";
+    return "Используйте латинские буквы: name@example.com";
   }
 
   return "";
