@@ -1,4 +1,4 @@
-function SpendCard({ category, amount, date, comment }) {
+function SpendCard({ id, category, amount, date, comment, onDelete }) {
   const formattedAmount = new Intl.NumberFormat('ru-RU').format(amount)
 
   return (
@@ -13,6 +13,14 @@ function SpendCard({ category, amount, date, comment }) {
         </p>
       </div>
       {comment && <p className="mt-4 text-base text-slate-700">{comment}</p>}
+      <button
+        type="button"
+        className="mt-4 min-h-11 rounded-lg border border-burgundy px-4 py-2 text-sm font-medium text-burgundy"
+        aria-label={`Удалить трату: ${category}`}
+        onClick={() => onDelete(id)}
+      >
+        Удалить
+      </button>
     </article>
   )
 }

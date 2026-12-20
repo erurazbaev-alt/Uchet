@@ -20,11 +20,21 @@ function App() {
     setSpends((currentSpends) => [{ ...spend, id: Date.now(), date: today }, ...currentSpends])
   }
 
+  // Удаляет трату из списка по её идентификатору.
+  function deleteSpend(id) {
+    setSpends((currentSpends) => currentSpends.filter((spend) => spend.id !== id))
+  }
+
   return <main className="min-h-screen bg-slate-100 px-4 py-8 text-slate-900 sm:px-8"><div className="mx-auto max-w-2xl">
     <Header title="Учёт расходов на React" subtitle="Вычеты" />
     <SpendForm onAdd={addSpend} />
     <button type="button" className="mb-4 min-h-11 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white" onClick={() => setIsSpendsVisible((visible) => !visible)}>{isSpendsVisible ? 'Скрыть траты' : 'Показать траты'}</button>
-    {isSpendsVisible && <section className="space-y-4" aria-label="Список трат"><p className="text-lg font-semibold text-burgundy">Итого: {new Intl.NumberFormat('ru-RU').format(total)} ₸</p>{spends.map((spend) => <SpendCard key={spend.id} {...spend} />)}</section>}
+    {isSpendsVisible && (
+      <section className="space-y-4" aria-label="Список трат">
+        <p className="text-lg font-semibold text-burgundy">Итого: {new Intl.NumberFormat('ru-RU').format(total)} ₸</p>
+        {spends.map((spend) => <SpendCard key={spend.id} {...spend} onDelete={deleteSpend} />)}
+      </section>
+    )}
   </div></main>
 }
 
