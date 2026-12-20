@@ -10,7 +10,7 @@ const initialSpends = [
 ]
 
 function App() {
-  const [isSpendsVisible, setIsSpendsVisible] = useState(true)
+  const [isSpendsVisible, setIsSpendsVisible] = useState(false)
   const [spends, setSpends] = useState(initialSpends)
   const total = spends.reduce((sum, spend) => sum + spend.amount, 0)
 
