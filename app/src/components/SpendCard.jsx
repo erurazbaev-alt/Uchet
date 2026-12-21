@@ -1,28 +1,45 @@
-function SpendCard({ id, category, amount, date, comment, onDelete }) {
-  const formattedAmount = new Intl.NumberFormat('ru-RU').format(amount)
+import { Pencil, Trash2 } from 'lucide-react'
+import { formatExpenseDate, formatMoney, getSignedAmount } from '../lib/expenses'
+import { Badge } from './ui/badge'
+import { Button } from './ui/button'
+import { Card } from './ui/card'
+
+// Показывает запись, её сумму и действия в списке.
+export default function SpendCard({ expense, onEdit, onDelete }) {
+  const { id, category, date, comment, entryType } = expense
 
   return (
-    <article className="rounded-2xl bg-white p-6 shadow-md">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-semibold text-burgundy">{category}</h2>
-          <p className="mt-2 text-sm text-slate-600">{date}</p>
+    <li className="min-w-0">
+      <Card className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-lg p-4 ring-0 sm:grid-cols-[minmax(0,1fr)_minmax(0,auto)_auto] sm:gap-4">
+        <div className="col-span-2 min-w-0 sm:col-span-1">
+          <h3 className="text-base font-bold wrap-anywhere">
+            {entryType === 'debt' ? (
+              <Badge variant="secondary" className="h-auto max-w-full bg-primary-container py-1 text-sm whitespace-normal text-on-primary-container">
+                {category}
+              </Badge>
+            ) : category}
+          </h3>
+          <time dateTime={date} className="mt-2 block text-muted-foreground">{formatExpenseDate(date)}</time>
+          {comment && <p className="mt-2 whitespace-pre-wrap wrap-anywhere text-muted-foreground">{comment}</p>}
         </div>
-        <p className="shrink-0 text-lg font-semibold text-burgundy">
-          {formattedAmount} ₸
-        </p>
-      </div>
-      {comment && <p className="mt-4 text-base text-slate-700">{comment}</p>}
-      <button
-        type="button"
-        className="mt-4 min-h-11 rounded-lg border border-burgundy px-4 py-2 text-sm font-medium text-burgundy"
-        aria-label={`Удалить трату: ${category}`}
-        onClick={() => onDelete(id)}
-      >
-        Удалить
-      </button>
-    </article>
+        <strong className="min-w-0 text-lg wrap-anywhere sm:text-right">{formatMoney(getSignedAmount(expense))}</strong>
+        <div className="flex gap-2">
+          <Button
+            type="button" size="icon" variant="ghost" className="size-11"
+            aria-label={'Изменить запись «' + category + '»'}
+            onClick={(event) => onEdit(expense, event.currentTarget)}
+          >
+            <Pencil aria-hidden="true" />
+          </Button>
+          <Button
+            type="button" size="icon" variant="ghost" className="size-11"
+            aria-label={'Удалить запись «' + category + '»'}
+            onClick={() => onDelete(id)}
+          >
+            <Trash2 aria-hidden="true" />
+          </Button>
+        </div>
+      </Card>
+    </li>
   )
 }
-
-export default SpendCard
