@@ -33,7 +33,8 @@ export default function ExpensesOverview({ expenses, monthlyTotals, today, warni
             <h2 id="expenses-title" className="text-title font-bold">Последние траты</h2>
             <Button
               id="add-expense" type="button"
-              className="h-11 w-full rounded-xl px-4 font-bold sm:w-auto"
+              size="xl"
+              className="w-full rounded-xl font-bold sm:w-auto"
               onClick={(event) => onOpenEditor(null, event.currentTarget)}
             >
               Добавить трату
